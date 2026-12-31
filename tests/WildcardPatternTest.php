@@ -151,6 +151,13 @@ final class WildcardPatternTest extends TestCase
             'empty, ? at the start' => ['?end', '1end', [], true],
             'empty, several ?' => ['begin??end', 'begin12end', [], true],
             'empty, escaped ?' => ['begin\\?end', 'begin?end', [], true],
+            'empty, ? in brackets' => ['begin[?]end', 'begin?end', [], true],
+            'empty, ? in brackets does not match another character' => ['begin[?]end', 'begin.end', [], false],
+            'empty, * in brackets does not match another character' => ['begin[*]end', 'begin.end', [], false],
+            'empty, ? in negated brackets' => ['begin[!?]end', 'begin?end', [], false],
+            '? in brackets' => ['begin[?]end', 'begin?end', ['/'], true],
+            '* in brackets' => ['begin[a*]end', 'begin*end', ['/'], true],
+            '? after escaped brackets' => ['\\[?\\]', '[a]', ['/'], true],
             'dot' => ['begin*end', 'begin.end', ['.'], false],
             'multiple' => ['begin*end', 'begin$end', ['.', '$'], false],
         ];

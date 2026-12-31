@@ -135,7 +135,15 @@ final class WildcardPattern
             '\-' => '-',
         ];
 
-        $pattern = strtr(preg_quote($this->pattern, '#'), $replacements);
+        // `*` and `?` inside brackets are ordinary characters
+        $pattern = (string) preg_replace_callback(
+            '#\\\\{3}[\\\\*?\[\]]|\\\\\[.*?\\\\\]#s',
+            static fn(array $matches): string => str_starts_with($matches[0], '\[')
+                ? str_replace(['\*', '\?'], ['*', '?'], $matches[0])
+                : $matches[0],
+            preg_quote($this->pattern, '#'),
+        );
+        $pattern = strtr($pattern, $replacements);
         $pattern = '#^' . $pattern . '$#us';
 
         if ($this->ignoreCase) {
