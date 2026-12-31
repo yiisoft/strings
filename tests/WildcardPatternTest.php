@@ -144,6 +144,13 @@ final class WildcardPatternTest extends TestCase
     {
         return [
             'empty' => ['begin*end', 'begin/end', [], true],
+            'empty, ? matches a character' => ['begin?end', 'begin1end', [], true],
+            'empty, ? matches a slash' => ['begin?end', 'begin/end', [], true],
+            'empty, ? needs a character' => ['begin?end', 'beginend', [], false],
+            'empty, ? does not make the previous character optional' => ['begin?end', 'begiend', [], false],
+            'empty, ? at the start' => ['?end', '1end', [], true],
+            'empty, several ?' => ['begin??end', 'begin12end', [], true],
+            'empty, escaped ?' => ['begin\\?end', 'begin?end', [], true],
             'dot' => ['begin*end', 'begin.end', ['.'], false],
             'multiple' => ['begin*end', 'begin$end', ['.', '$'], false],
         ];

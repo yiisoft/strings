@@ -118,7 +118,7 @@ final class WildcardPattern
         if ($this->delimiters === []) {
             $replacements += [
                 '\*' => '.*',
-                '\?' => '?',
+                '\?' => '.',
             ];
         } else {
             $notDelimiters = '[^' . preg_quote(implode('', $this->delimiters), '#') . ']';

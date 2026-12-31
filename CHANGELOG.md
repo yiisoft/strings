@@ -2,7 +2,7 @@
 
 ## 2.8.1 under development
 
-- no changes in this release.
+- Bug #176: Fix `?` in `WildcardPattern` not matching a single character when there are no delimiters (@buihdk)
 
 ## 2.8.0 October 30, 2026
 
