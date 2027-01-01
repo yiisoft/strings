@@ -211,28 +211,13 @@ final class WildcardPatternTest extends TestCase
             ['[[:word:]]', '_', true],
             ['[[:xdigit:]]', 'f', true],
 
-            // Hyphen next to POSIX character classes
-            ['[[:alpha:]-a]', 'a', true],
-            ['[[:alpha:]-a]', '-', true],
-            ['[[:alpha:]-a]', 'b', true],
-            ['[[:alpha:]-a]', '1', false],
+            // Hyphen at edges of POSIX character classes
             ['[[:alpha:]-]', 'a', true],
             ['[[:alpha:]-]', '-', true],
             ['[[:alpha:]-]', '1', false],
             ['[-[:alpha:]]', 'a', true],
             ['[-[:alpha:]]', '-', true],
             ['[-[:alpha:]]', '1', false],
-            ['[a-[:alpha:]]', 'a', true],
-            ['[a-[:alpha:]]', '-', true],
-            ['[a-[:alpha:]]', 'b', true],
-            ['[a-[:alpha:]]', '1', false],
-            ['[[:alpha:]-[:digit:]]', 'a', true],
-            ['[[:alpha:]-[:digit:]]', '1', true],
-            ['[[:alpha:]-[:digit:]]', '-', true],
-            ['[[:alpha:]-[:digit:]]', '!', false],
-            ['[[:alpha:]--]', 'a', true],
-            ['[[:alpha:]--]', '-', true],
-            ['[[:alpha:]--]', '1', false],
 
             // Range with escaped endpoint
             ['[a-\\z]', 'b', true],

@@ -273,15 +273,13 @@ final class WildcardPattern
 
         $content = '';
         $hasContent = false;
-        $previousIsPosixClass = false;
 
         while ($position < $length) {
-            $literalLength = strcspn($pattern, '\\[]-', $position);
+            $literalLength = strcspn($pattern, '\\[]', $position);
             if ($literalLength > 0) {
                 $content .= strtr(substr($pattern, $position, $literalLength), self::CHARACTER_CLASS_ESCAPE_MAP);
                 $position += $literalLength;
                 $hasContent = true;
-                $previousIsPosixClass = false;
                 continue;
             }
 
@@ -297,17 +295,6 @@ final class WildcardPattern
                 $content .= '\\]';
                 $position++;
                 $hasContent = true;
-                $previousIsPosixClass = false;
-                continue;
-            }
-
-            if ($char === '-') {
-                $isNextToPosixClass = $previousIsPosixClass
-                    || $this->getPosixClassLength($pattern, $position + 1, $length) !== null;
-                $content .= $isNextToPosixClass ? '\\-' : '-';
-                $position++;
-                $hasContent = true;
-                $previousIsPosixClass = false;
                 continue;
             }
 
@@ -320,7 +307,6 @@ final class WildcardPattern
                     $position++;
                 }
                 $hasContent = true;
-                $previousIsPosixClass = false;
                 continue;
             }
 
@@ -329,14 +315,12 @@ final class WildcardPattern
                 $content .= substr($pattern, $position, $posixClassLength);
                 $position += $posixClassLength;
                 $hasContent = true;
-                $previousIsPosixClass = true;
                 continue;
             }
 
             $content .= '\\[';
             $position++;
             $hasContent = true;
-            $previousIsPosixClass = false;
         }
 
         return null;
