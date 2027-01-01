@@ -3,7 +3,9 @@
 ## 2.8.1 under development
 
 - Bug #176: Fix `?` in `WildcardPattern` not matching a single character when there are no delimiters (@buihdk)
-- Bug #176: Fix `*` and `?` inside brackets in `WildcardPattern` not being matched literally (@buihdk)
+- Bug #176: Fix bracket expressions in `WildcardPattern`: match `*` and `?` literally, support escaped characters and
+  POSIX character classes (@buihdk, @vjik)
+- Bug #176: Fix `WildcardPattern` matching strings with a trailing newline (@vjik)
 
 ## 2.8.0 October 30, 2026
 

@@ -10,11 +10,6 @@ use Yiisoft\Strings\WildcardPattern;
 
 final class WildcardPatternTest extends TestCase
 {
-    /**
-     * Data provider for {@see testMatchWildcard()}.
-     *
-     * @return array test data.
-     */
     public static function dataProviderMatchWildcard(): array
     {
         return [
@@ -91,6 +86,251 @@ final class WildcardPatternTest extends TestCase
             // Case insensitive matching
             ['begin*end', 'BEGIN-middle-END', false],
             ['begin*end', 'BEGIN-middle-END', true, ['caseSensitive' => false]],
+
+            // Empty delimiters
+            ['begin?end', 'begin1end', true, ['delimiters' => []]],
+            ['begin?end', 'begin/end', true, ['delimiters' => []]],
+            ['begin?end', 'beginend', false, ['delimiters' => []]],
+            ['begin?end', 'begiend', false, ['delimiters' => []]],
+            ['?end', '1end', true, ['delimiters' => []]],
+            ['begin??end', 'begin12end', true, ['delimiters' => []]],
+            ['begin\\?end', 'begin?end', true, ['delimiters' => []]],
+            ['?', 'a', true, ['delimiters' => []]],
+            ['?', 'ab', false, ['delimiters' => []]],
+
+            // Custom delimiters
+            ['begin?end', 'begin/end', false, ['delimiters' => ['/']]],
+
+            // Bracket expressions
+            ['begin[?]end', 'begin?end', true],
+            ['begin[?]end', 'begin.end', false],
+            ['begin[*]end', 'begin.end', false],
+            ['begin[!?]end', 'begin?end', false],
+            ['begin[!?]end', 'begin.end', true],
+            ['begin[?]end', 'begin?end', true, ['delimiters' => ['/']]],
+            ['begin[a*]end', 'begin*end', true, ['delimiters' => ['/']]],
+            ['\\[?\\]', '[a]', true, ['delimiters' => ['/']]],
+            ['[]?]', '?', true],
+            ['[]?]', ']', true],
+            ['[]?]', '.', false],
+            ['[]*]', '*', true],
+            ['[]*]', ']', true],
+            ['[]*]', '.', false],
+            ['[\\?]', '?', true],
+            ['[\\?]', '.', false],
+            ['[\\*]', '*', true],
+            ['[\\*]', '.', false],
+            ['[a\\?]', '?', true],
+            ['[a\\?]', 'a', true],
+            ['[a\\?]', '.', false],
+            ['[a\\*]', '*', true],
+            ['[a\\*]', 'a', true],
+            ['[a\\*]', '.', false],
+            ['[a\\-z]', '-', true],
+            ['[a\\-z]', 'a', true],
+            ['[a\\-z]', 'b', false],
+            ['[a\\]]', ']', true],
+            ['[\\\\]', '\\', true],
+            ['[^a]', '^', true],
+            ['[^a]', 'b', false],
+            ['[a#]', '#', true],
+            ['[a', '[a', true],
+            ['[a', 'a', false],
+            ['[a\\', '[a\\', true],
+            ['[a][b-', 'a[b-', true],
+            ['[a][b-', 'a', false],
+            ['][a\\', '][a\\', true],
+            ['[[:alpha:]', '[a', true],
+            ['[[:alpha:]', '[:', true],
+            ['[[:alpha:]', '[l', true],
+            ['[[:alpha:]', 'a', false],
+            ['[?[:alpha:]', '[?a', true],
+            ['[?[:alpha:]', '[?1', false],
+            ['[[:alpha:]', '[b', false],
+            ['[[:alpha:]', '[1', false],
+            ['[?[:alpha:]', '[aa', true],
+            ['[?[:alpha:]', '[a:', true],
+            ['[?[:alpha:]', '[a1', false],
+            ['[[[:alpha:]', '[[a', true],
+            ['[[[:alpha:]', '[[b', false],
+            ['[[[:alpha:]', '[a', false],
+            ['[*[:alpha:]', '[a', true],
+            ['[*[:alpha:]', '[xyza', true],
+            ['[*[:alpha:]', '[xyz1', false],
+            ['[a-x:alpha:]', 'b', true],
+            ['[a-x:alpha:]', '-', false],
+            ['[0-9:digit:]', '5', true],
+            ['[0-9:digit:]', '-', false],
+            ['[a-z:upper:]', 'm', true],
+            ['[a-z:upper:]', '-', false],
+            ['[..]', '.', true],
+            ['[..]', 'a', false],
+            ['[.a.]', '.', true],
+            ['[.a.]', 'a', true],
+            ['[=a=]', '=', true],
+            ['[=a=]', 'a', true],
+            ['[=a=]', 'b', false],
+
+            // POSIX character classes
+            ['[[:alnum:]]', 'a', true],
+            ['[[:alnum:]]', '1', true],
+            ['[[:alnum:]]', '-', false],
+            ['[[:alnum:]?]', 'a', true],
+            ['[?[:alnum:]]', 'a', true],
+            ['[[:alnum:]?]', '?', true],
+            ['[?[:alnum:]]', '?', true],
+            ['[[:alnum:]?]', '.', false],
+            ['[?[:alnum:]]', '.', false],
+            ['[[:alnum:]*]', 'a', true],
+            ['[*[:alnum:]]', 'a', true],
+            ['[[:alnum:]*]', '*', true],
+            ['[*[:alnum:]]', '*', true],
+            ['[[:alnum:]*]', '.', false],
+            ['[*[:alnum:]]', '.', false],
+            ['[[:alnum:]?]', '/', false, ['delimiters' => ['/']]],
+            ['[?[:alnum:]]', '/', false, ['delimiters' => ['/']]],
+            ['[[:^alpha:]]', 'a', false],
+            ['[[:^alpha:]]', '1', true],
+            ['[[:^alpha:]]', 'ж', false],
+            ['[[:^digit:]]', '1', false],
+            ['[[:^digit:]]', 'a', true],
+            ['[a[:^digit:]]', 'a', true],
+            ['[a[:^digit:]]', '1', false],
+            ['[a[:^digit:]]', 'b', true],
+            ['[![:^alpha:]]', 'a', true],
+            ['[![:^alpha:]]', '1', false],
+            ['[[:ascii:]]', 'a', true],
+            ['[[:blank:]]', ' ', true],
+            ['[[:cntrl:]]', "\n", true],
+            ['[[:graph:]]', 'a', true],
+            ['[[:lower:]]', 'a', true],
+            ['[[:print:]]', 'a', true],
+            ['[[:punct:]]', '!', true],
+            ['[[:space:]]', ' ', true],
+            ['[[:upper:]]', 'A', true],
+            ['[[:word:]]', '_', true],
+            ['[[:xdigit:]]', 'f', true],
+
+            // Hyphen next to POSIX character classes
+            ['[[:alpha:]-a]', 'a', true],
+            ['[[:alpha:]-a]', '-', true],
+            ['[[:alpha:]-a]', 'b', true],
+            ['[[:alpha:]-a]', '1', false],
+            ['[[:alpha:]-]', 'a', true],
+            ['[[:alpha:]-]', '-', true],
+            ['[[:alpha:]-]', '1', false],
+            ['[-[:alpha:]]', 'a', true],
+            ['[-[:alpha:]]', '-', true],
+            ['[-[:alpha:]]', '1', false],
+            ['[a-[:alpha:]]', 'a', true],
+            ['[a-[:alpha:]]', '-', true],
+            ['[a-[:alpha:]]', 'b', true],
+            ['[a-[:alpha:]]', '1', false],
+            ['[[:alpha:]-[:digit:]]', 'a', true],
+            ['[[:alpha:]-[:digit:]]', '1', true],
+            ['[[:alpha:]-[:digit:]]', '-', true],
+            ['[[:alpha:]-[:digit:]]', '!', false],
+            ['[[:alpha:]--]', 'a', true],
+            ['[[:alpha:]--]', '-', true],
+            ['[[:alpha:]--]', '1', false],
+
+            // Range with escaped endpoint
+            ['[a-\\z]', 'b', true],
+            ['[a-\\z]', '?', false],
+
+            // Unknown POSIX character class
+            ['[[:foo:]]', '[]', true],
+            ['[[:foo:]]', ':]', true],
+            ['[[:foo:]]', 'a]', false],
+            ['[[:^foo:]]', 'f]', true],
+            ['[[:^foo:]]', 'a]', false],
+
+            // Literal `[:` inside a bracket expression
+            ['[[:a]:]', 'a:]', true],
+            ['[[:a]:]', '[:]', true],
+            ['[[:a]:]', '::]', true],
+            ['[[:a]:]', '[a:]', false],
+
+            // Trailing newline
+            ['a', "a\n", false],
+            ['?', "a\n", false],
+            ['begin*end', "begin-end\n", false],
+            ['*', "a\n", true],
+
+            // Literal backslash
+            ['\\', '\\', true],
+            ['\\a', '\\a', true],
+            ['\\.', '\\.', true],
+
+            // UTF-8
+            ['?', 'ж', true],
+            ['?', '🚀', true],
+            ['?', 'жж', false],
+            ['a?c', 'a🚀c', true],
+            ['*', 'Привет, мир! 🚀', true],
+            ['привет*', 'привет, мир!', true],
+            ['[жю]', 'ж', true],
+            ['[жю]', 'ю', true],
+            ['[жю]', 'a', false],
+            ['[а-я]', 'ж', true],
+            ['[а-я]', 'a', false],
+            ['[!ж]', 'ю', true],
+            ['[!ж]', 'ж', false],
+            ['ПРИВЕТ*', 'привет, мир!', true, ['caseSensitive' => false]],
+            ['??', 'ж🚀', true],
+            ['??', '🚀', false],
+
+            // UTF-8 with delimiters
+            ['a?b', 'a🚀b', false, ['delimiters' => ['🚀']]],
+            ['a?b', 'aжb', true, ['delimiters' => ['🚀']]],
+            ['a*b', 'a🚀b', false, ['delimiters' => ['🚀']]],
+            ['a**b', 'a🚀b', true, ['delimiters' => ['🚀']]],
+
+            // UTF-8 with escaped characters
+            ['ж\\?', 'ж?', true],
+            ['ж\\*', 'ж*', true],
+            ['[ж\\?]', '?', true],
+            ['[ж\\?]', 'ж', true],
+            ['[ж\\?]', 'a', false],
+            ['[ж\\*]', '*', true],
+            ['[ж\\*]', 'ж', true],
+            ['[ж\\-я]', '-', true],
+            ['[ж\\-я]', 'ж', true],
+            ['[ж\\-я]', 'ю', false],
+            ['[ж\\]]', ']', true],
+            ['[ж\\]]', 'ж', true],
+            ['[\\ж]', 'ж', true],
+            ['[\\ж]', 'a', false],
+
+            // UTF-8 with POSIX character classes
+            ['[ж[:alnum:]]', 'ж', true],
+            ['[ж[:alnum:]]', 'a', true],
+            ['[ж[:alnum:]]', '?', false],
+            ['[Ж]', 'ж', true, ['caseSensitive' => false]],
+
+            // UTF-8 with ranges ending at multi-byte characters
+            ['[a-€]', 'a', true],
+            ['[a-€]', 'z', true],
+            ['[a-€]', '€', true],
+            ['[a-€]', 'A', false],
+            ['[a-🚀]', 'a', true],
+            ['[a-🚀]', 'z', true],
+            ['[a-🚀]', '🚀', true],
+            ['[a-🚀]', 'A', false],
+
+            // UTF-8 with unclosed bracket expressions
+            ['[ж', '[ж', true],
+            ['[ж', 'ж', false],
+
+            // UTF-8 with trailing newline
+            ['ж', "ж\n", false],
+            ['?', "ж\n", false],
+            ['начало*конец', "начало-середина-конец\n", false],
+            ['*', "ж\n", true],
+
+            // UTF-8 with literal backslash
+            ['\\ж', '\\ж', true],
+            ['ж\\', 'ж\\', true],
         ];
     }
 
@@ -144,20 +384,6 @@ final class WildcardPatternTest extends TestCase
     {
         return [
             'empty' => ['begin*end', 'begin/end', [], true],
-            'empty, ? matches a character' => ['begin?end', 'begin1end', [], true],
-            'empty, ? matches a slash' => ['begin?end', 'begin/end', [], true],
-            'empty, ? needs a character' => ['begin?end', 'beginend', [], false],
-            'empty, ? does not make the previous character optional' => ['begin?end', 'begiend', [], false],
-            'empty, ? at the start' => ['?end', '1end', [], true],
-            'empty, several ?' => ['begin??end', 'begin12end', [], true],
-            'empty, escaped ?' => ['begin\\?end', 'begin?end', [], true],
-            'empty, ? in brackets' => ['begin[?]end', 'begin?end', [], true],
-            'empty, ? in brackets does not match another character' => ['begin[?]end', 'begin.end', [], false],
-            'empty, * in brackets does not match another character' => ['begin[*]end', 'begin.end', [], false],
-            'empty, ? in negated brackets' => ['begin[!?]end', 'begin?end', [], false],
-            '? in brackets' => ['begin[?]end', 'begin?end', ['/'], true],
-            '* in brackets' => ['begin[a*]end', 'begin*end', ['/'], true],
-            '? after escaped brackets' => ['\\[?\\]', '[a]', ['/'], true],
             'dot' => ['begin*end', 'begin.end', ['.'], false],
             'multiple' => ['begin*end', 'begin$end', ['.', '$'], false],
         ];
@@ -166,7 +392,7 @@ final class WildcardPatternTest extends TestCase
     #[DataProvider('customDelimitersProvider')]
     public function testCustomDelimiters(string $pattern, string $string, array $delimiters, bool $expected): void
     {
-        $wildcardPattern = $wildcardPattern = new WildcardPattern($pattern, $delimiters);
+        $wildcardPattern = new WildcardPattern($pattern, $delimiters);
         $this->assertSame($expected, $wildcardPattern->match($string));
     }
 
@@ -186,7 +412,9 @@ final class WildcardPatternTest extends TestCase
 
     private function getWildcardPattern(string $pattern, array $options): WildcardPattern
     {
-        $wildcardPattern = new WildcardPattern($pattern);
+        $wildcardPattern = isset($options['delimiters'])
+            ? new WildcardPattern($pattern, $options['delimiters'])
+            : new WildcardPattern($pattern);
         if (isset($options['caseSensitive']) && $options['caseSensitive'] === false) {
             $wildcardPattern = $wildcardPattern->ignoreCase();
         }
